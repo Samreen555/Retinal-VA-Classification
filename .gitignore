@@ -1,19 +1,11 @@
-# Python
 __pycache__/
-*.py[cod]
+*.pyc
+.ipynb_checkpoints/
 .venv/
 venv/
-
-# Machine Learning models
-models/*.pkl
-models/*.joblib
-
-# Jupyter Notebook
-.ipynb_checkpoints/
-
-# IDE
 .vscode/
-
-# Temporary files
-*.log
+.idea/
 .DS_Store
+# large artifacts
+models/**/*.pkl
+data/raw/*.csv
