@@ -1,4 +1,4 @@
-"""Create Train.csv, validation.csv, test.csv and the preprocessing pipeline.
+"""Create Train.csv, validation.csv, test.csv, split_groups.json and the preprocessing pipeline.
 
 Run from the project root:
     python -m src.preprocessing.make_splits
@@ -10,11 +10,18 @@ Splits (all by patient ID, so no patient appears in two sets):
 
 The preprocessing pipeline is fitted on the training part only, then applied
 to validation and test.
+
+Outputs in data/processed/:
+    Train.csv, validation.csv, test.csv   (contain an `ID` column used ONLY to group
+                                           cross-validation folds; it is dropped before
+                                           fitting and is never a model feature)
+    split_groups.json                      {"train": [IDs], "validation": [IDs], "test": [IDs]}
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import os
 
 import joblib
@@ -28,6 +35,8 @@ from src.preprocessing.preprocessing import (
     prepare_raw_data,
     split_features_target,
 )
+
+GROUPS_FILENAME = "split_groups.json"
 
 
 def find_raw_csv(path):
@@ -68,15 +77,22 @@ def main(raw_path=None, output_dir="data/processed", pipeline_path="models/prepr
     preprocessor = build_preprocessor().fit(X_train[RAW_FEATURE_COLUMNS])
 
     os.makedirs(output_dir, exist_ok=True)
-    os.makedirs(os.path.dirname(pipeline_path), exist_ok=True)
+    os.makedirs(os.path.dirname(pipeline_path) or ".", exist_ok=True)
     for name, features, target in [
         ("Train", X_train, y_train),
         ("validation", X_val, y_val),
         ("test", X_test, y_test),
     ]:
-        frame = make_processed_frame(preprocessor, features, target)
+        # groups -> the CSV keeps the patient ID (metadata for grouped CV, not a feature)
+        frame = make_processed_frame(preprocessor, features, target, groups)
         frame.to_csv(os.path.join(output_dir, f"{name}.csv"), index=False)
-        print(f"{name:<11} rows={len(frame):>6}  patients={len(set(ids[name.lower()])):>5}")
+        print(f"{name:<11} rows={len(frame):>6}  patients={len(ids[name.lower()]):>5}")
+
+    # 4) record which patients belong to which split (used by data_validation)
+    groups_json = {split: sorted(int(i) for i in members) for split, members in ids.items()}
+    with open(os.path.join(output_dir, GROUPS_FILENAME), "w", encoding="utf-8") as f:
+        json.dump(groups_json, f)
+    print("Saved split groups:", os.path.join(output_dir, GROUPS_FILENAME))
 
     joblib.dump(preprocessor, pipeline_path)
     print("Saved preprocessing pipeline:", pipeline_path)

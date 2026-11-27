@@ -1,11 +1,16 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+.pytest_cache/
 .venv/
 venv/
 .vscode/
 .idea/
 .DS_Store
-# large artifacts
-models/**/*.pkl
-data/raw/*.csv
+
+# individual model files can be large; the final best_model/ is kept
+models/*/*.pkl
+!models/best_model/*.pkl
+
+
+/models/best_model/best_model.pkl
