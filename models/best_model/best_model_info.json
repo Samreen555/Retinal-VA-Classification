@@ -1,5 +1,5 @@
 {
   "best_model": "Random Forest",
   "selection_metric": "Macro F1",
-  "validation_macro_f1": 0.4642743405374256
+  "validation_score": 0.4750314577681636
 }

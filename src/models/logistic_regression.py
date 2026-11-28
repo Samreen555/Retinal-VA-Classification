@@ -3,10 +3,9 @@ from sklearn.compose import ColumnTransformer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
-from src.preprocessing.preprocessing import LONGITUDINAL_COLUMNS
-SCALE_ONLY_COLUMNS = ["DaysSinceBaseline", "Neurosensory", "RPE"] + LONGITUDINAL_COLUMNS
 
 # Highly right-skewed retinal measurements: log1p first, then scale
+SKELED_PLACEHOLDER = None  # (removed; see SKEWED_COLUMNS below)
 SKEWED_COLUMNS = ["IRF", "SRF", "SHRM", "Drusenoid_PED", "Serous_PED", "Fibrovascular_PED"]
 # Other continuous features: scale only
 SCALE_ONLY_COLUMNS = ["DaysSinceBaseline", "Neurosensory", "RPE"]

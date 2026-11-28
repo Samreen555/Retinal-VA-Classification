@@ -1,28 +1,15 @@
 """Leakage-aware preprocessing for longitudinal retinal VA classification.
 
 Steps (all imputers / encoders are fitted on the training split only):
-    1. add longitudinal per-patient features (see below)        [prepare_raw_data]
-    2. drop rows with a missing target (grouped_VA)              [prepare_raw_data]
-    3. add the indicator `retinal_measurements_missing` (only if the column is absent)
-    4. (optional) add clinical features: total fluid load and fluid-to-thickness ratio
-    5. median-impute the numeric columns
-    6. most-frequent-impute and ordinal-encode `grouped_age`
-    7. one-hot encode Eye, FirstTreatedEye, Gender, grouped_ethnicity
-
-Longitudinal columns (added by `add_longitudinal_features`, per patient ID, visits
-ordered by DaysSinceBaseline; they only look at the current and EARLIER visits of the
-same patient, never at the target and never at other patients):
-    visit_number                          1, 2, 3, ... position of the visit in the patient's history
-    days_since_first_visit                DaysSinceBaseline - earliest DaysSinceBaseline of that patient
-    change_from_baseline_<retinal_col>    current value - patient's first available (non-missing) value,
-                                          for each of the 8 retinal columns. NaN when the current scan is
-                                          missing (median-imputed later, like the raw retinal columns).
-They are computed BEFORE rows with a missing target are dropped, so the visit count
-reflects the real visit history. Because every patient lives in exactly one split,
-this causes no train/validation/test leakage.
+    1. drop rows with a missing target (grouped_VA)
+    2. add the indicator `retinal_measurements_missing` (only if the column is absent)
+    3. (optional) add clinical features: total fluid load and fluid-to-thickness ratio
+    4. median-impute the numeric columns
+    5. most-frequent-impute and ordinal-encode `grouped_age`
+    6. one-hot encode Eye, FirstTreatedEye, Gender, grouped_ethnicity
 
 The same `add_engineered_features` function is used by src/predict.py, so the GUI
-builds exactly the same engineered features as training.
+builds exactly the same features as training.
 """
 from __future__ import annotations
 
@@ -40,10 +27,6 @@ from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder
 # and retrain all models.
 USE_ENGINEERED_FEATURES = False
 
-# Per-patient longitudinal features (visit_number, days_since_first_visit,
-# change_from_baseline_*). After changing this switch, re-run make_splits and retrain.
-USE_LONGITUDINAL_FEATURES = True
-
 TARGET = "grouped_VA"
 ID_COLUMN = "ID"
 RETINAL_COLUMNS = [
@@ -52,57 +35,19 @@ RETINAL_COLUMNS = [
 ]
 FLUID_COLUMNS = ["IRF", "SRF", "SHRM", "Serous_PED", "Fibrovascular_PED"]
 ENGINEERED_COLUMNS = ["total_fluid_load", "fluid_to_thickness_ratio"] if USE_ENGINEERED_FEATURES else []
-CHANGE_COLUMNS = [f"change_from_baseline_{c}" for c in RETINAL_COLUMNS]
-LONGITUDINAL_COLUMNS = (
-    ["visit_number", "days_since_first_visit"] + CHANGE_COLUMNS if USE_LONGITUDINAL_FEATURES else []
-)
 NOMINAL_COLUMNS = ["Eye", "FirstTreatedEye", "Gender", "grouped_ethnicity"]
 ORDINAL_COLUMN = "grouped_age"
 AGE_ORDER = ["50-59", "60-69", "70-79", "ge80"]
 
 NUMERIC_COLUMNS = (
-    ["DaysSinceBaseline"] + RETINAL_COLUMNS + ["retinal_measurements_missing"]
-    + LONGITUDINAL_COLUMNS + ENGINEERED_COLUMNS
+    ["DaysSinceBaseline"] + RETINAL_COLUMNS + ["retinal_measurements_missing"] + ENGINEERED_COLUMNS
 )
 RAW_FEATURE_COLUMNS = (
     ["DaysSinceBaseline", "Eye", "FirstTreatedEye", "Gender"]
     + RETINAL_COLUMNS
     + ["grouped_ethnicity", "grouped_age", "retinal_measurements_missing"]
-    + LONGITUDINAL_COLUMNS
     + ENGINEERED_COLUMNS
 )
-
-
-def add_longitudinal_features(dataset: pd.DataFrame) -> pd.DataFrame:
-    """Add per-patient visit-history features (no-op when USE_LONGITUDINAL_FEATURES is False).
-
-    Returns a copy with the columns listed in LONGITUDINAL_COLUMNS; row order and
-    index are unchanged. Requires the ID and DaysSinceBaseline columns.
-    """
-    if not USE_LONGITUDINAL_FEATURES:
-        return dataset
-    for column in (ID_COLUMN, "DaysSinceBaseline", *RETINAL_COLUMNS):
-        if column not in dataset.columns:
-            raise KeyError(f"add_longitudinal_features needs column '{column}'")
-    if not dataset.index.is_unique:
-        raise ValueError("add_longitudinal_features needs a unique index (use reset_index(drop=True)).")
-
-    frame = dataset.copy()
-    # stable sort: ties on DaysSinceBaseline keep their original file order
-    ordered = frame.sort_values([ID_COLUMN, "DaysSinceBaseline"], kind="mergesort")
-    by_patient = ordered.groupby(ID_COLUMN, sort=False)
-
-    new = pd.DataFrame(index=ordered.index)
-    new["visit_number"] = by_patient.cumcount() + 1
-    new["days_since_first_visit"] = (
-        ordered["DaysSinceBaseline"] - by_patient["DaysSinceBaseline"].transform("min")
-    )
-    for column in RETINAL_COLUMNS:
-        # groupby.first() skips NaN -> the baseline is the first visit WITH a scan
-        baseline = by_patient[column].transform("first")
-        new[f"change_from_baseline_{column}"] = ordered[column] - baseline
-
-    return frame.join(new)  # aligned on index, so the original row order is kept
 
 
 def add_engineered_features(frame: pd.DataFrame) -> pd.DataFrame:
@@ -125,9 +70,6 @@ def prepare_raw_data(dataset: pd.DataFrame) -> pd.DataFrame:
     missing = [column for column in required if column not in dataset.columns]
     if missing:
         raise KeyError(f"Missing required raw columns: {missing}")
-
-    # longitudinal features first: they need the full visit history of each patient
-    dataset = add_longitudinal_features(dataset)
     dataset = dataset.dropna(subset=[TARGET]).copy()
 
     # only compute the indicator when the raw frame does not already provide it

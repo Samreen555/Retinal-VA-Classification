@@ -1,6 +1,6 @@
 """Load the saved best model + preprocessing pipeline and predict grouped_VA.
 
-Artifacts (created by notebook 05):
+Artifacts (created by src/evaluation/model_comparison.py):
     models/best_model/best_model.pkl
     models/best_model/preprocessing_pipeline.pkl
 """
@@ -11,20 +11,20 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
-from src.preprocessing.preprocessing import LONGITUDINAL_COLUMNS, add_engineered_features   
-
+from src.preprocessing.preprocessing import add_engineered_features
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 BEST_MODEL_DIR = PROJECT_ROOT / "models" / "best_model"
 MODEL_PATH = BEST_MODEL_DIR / "best_model.pkl"
 PIPELINE_PATH = BEST_MODEL_DIR / "preprocessing_pipeline.pkl"
 
+# Inputs coming from the GUI (engineered features are computed from these)
 BASE_FEATURE_COLUMNS = [
     "DaysSinceBaseline", "Eye", "FirstTreatedEye", "Gender",
     "Neurosensory", "RPE", "IRF", "SRF", "SHRM",
     "Drusenoid_PED", "Serous_PED", "Fibrovascular_PED",
     "grouped_ethnicity", "grouped_age", "retinal_measurements_missing",
-] + LONGITUDINAL_COLUMNS 
+]
 FEATURE_COLUMNS = BASE_FEATURE_COLUMNS  # backwards-compatible name
 
 # Only used if a model was trained on integer-coded labels
@@ -47,7 +47,7 @@ class VAPredictor:
             if not Path(path).exists():
                 raise FileNotFoundError(
                     f"Required file not found: {path}\n"
-                    "Train the models and save the best model first (notebooks 04 and 05)."
+                    "Train the models first: python -m src.evaluation.model_comparison"
                 )
         self.model = joblib.load(model_path)
         self.pipeline = joblib.load(pipeline_path)
@@ -105,7 +105,5 @@ if __name__ == "__main__":
         "Neurosensory": 1.0, "RPE": 1.0, "IRF": 0.0, "SRF": 0.0, "SHRM": 0.0,
         "Drusenoid_PED": 0.0, "Serous_PED": 0.0, "Fibrovascular_PED": 0.0,
         "grouped_ethnicity": "White", "grouped_age": "ge80", "retinal_measurements_missing": 0,
-        "visit_number": 1, "days_since_first_visit": 0,
-        **{f"change_from_baseline_{c}": 0.0 for c in ["Neurosensory","RPE","IRF","SRF","SHRM","Drusenoid_PED","Serous_PED","Fibrovascular_PED"]},
     }
     print(VAPredictor().predict(example))

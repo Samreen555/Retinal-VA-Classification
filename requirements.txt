@@ -1,8 +1,9 @@
-numpy
-pandas
-scikit-learn
-matplotlib
-seaborn
-joblib
-jupyter
-pytest
+
+numpy==2.5.3
+pandas==3.0.2
+scikit-learn==1.8.0
+matplotlib>=3.10
+seaborn>=0.13.2
+joblib>=1.4
+jupyter>=1.1
+pytest>=8

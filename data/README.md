@@ -66,12 +66,11 @@ Files in `processed/`:
 
 Preprocessing (imputers and encoders are **fitted on the training split only**, then applied to
 validation and test):
-1. Compute the longitudinal features (below) per patient.
-2. Drop rows with missing `grouped_VA`.
-3. Add `retinal_measurements_missing` (1 when all eight retinal measurements are missing, that is, no scan).
-4. Median-impute the numeric columns (retinal values are right-skewed).
-5. Most-frequent-impute and ordinal-encode `grouped_age` (`50-59` < `60-69` < `70-79` < `ge80`).
-6. One-hot encode `Eye`, `FirstTreatedEye`, `Gender`, `grouped_ethnicity`.
+1. Drop rows with missing `grouped_VA`.
+2. Add `retinal_measurements_missing` (1 when all eight retinal measurements are missing, that is, no scan).
+3. Median-impute the numeric columns (retinal values are right-skewed).
+4. Most-frequent-impute and ordinal-encode `grouped_age` (`50-59` < `60-69` < `70-79` < `ge80`).
+5. One-hot encode `Eye`, `FirstTreatedEye`, `Gender`, `grouped_ethnicity`.
 
 Model-specific scaling (`log1p` on skewed retinal columns, then standardisation) is done inside the
 pipelines of the scale-sensitive models (Logistic Regression, KNN, SVM, Naive Bayes), so it is also

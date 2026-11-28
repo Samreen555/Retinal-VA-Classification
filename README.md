@@ -5,8 +5,8 @@ Machine Learning Lab group project: predict the Visual Acuity group (`grouped_VA
 (AMD longitudinal dataset).
 
 ## Pipeline
-1. `notebooks/01-03` – EDA, preprocessing, patient-level train/validation/test split
-2. `notebooks/04_Model_Training.ipynb` – train 6 models (LR, Naive Bayes, KNN, Decision Tree, Random Forest, SVM)
+1. `notebooks/01_EDA` – EDA, preprocessing; `python -m src.preprocessing.make_splits` creates the patient-level train/validation/test CSVs and the preprocessing pipeline
+2. `notebooks/04_Model_Training.ipynb` – train 3 models (Logistic Regression, Decision Tree, Random Forest)
 3. `notebooks/05_Model_Comparison.ipynb` – compare on validation set, select best model by macro F1
 4. `notebooks/06_Final_Model_Evaluation.ipynb` – single evaluation on the test set
 5. `gui/app.py` – GUI that predicts `grouped_VA` from user input

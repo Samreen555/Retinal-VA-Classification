@@ -12,7 +12,6 @@ from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from src.preprocessing.preprocessing import LONGITUDINAL_COLUMNS
 from src.preprocessing.preprocessing import (
     AGE_ORDER, RAW_FEATURE_COLUMNS, RETINAL_COLUMNS, build_preprocessor,
     make_processed_frame, prepare_raw_data, split_features_target,
@@ -34,8 +33,6 @@ def valid_form(**overrides):
         "grouped_ethnicity": "White",
         "grouped_age": "ge80",
         "DaysSinceBaseline": "0",
-        "visit_number": "1",
-        "days_since_first_visit": "0",
     }
     form.update({feature: "1" for feature in RETINAL_FEATURES})
     form.update(overrides)
@@ -96,8 +93,6 @@ def artifacts(tmp_path):
         data[name] = rng.choice(options, n)
     for feature in RETINAL_FEATURES:
         data[feature] = rng.random(n)
-    for c in LONGITUDINAL_COLUMNS:
-        data[c] = rng.random(n)
     frame = pd.DataFrame(data)
     frame["retinal_measurements_missing"] = 0
     frame = frame[FEATURE_COLUMNS]
