@@ -1,5 +1,7 @@
 {
   "best_model": "Random Forest",
   "selection_metric": "Macro F1",
-  "validation_score": 0.4750314577681636
+  "validation_score": 0.4774673521447593,
+  "sklearn_version": "1.8.0",
+  "saved_at": "2026-11-29T18:48:14"
 }

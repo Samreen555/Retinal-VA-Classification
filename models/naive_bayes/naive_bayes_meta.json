@@ -1,0 +1,31 @@
+{
+  "model": "Naive Bayes",
+  "training_time_seconds": 0.2311382293701172,
+  "trained_at": "2026-11-29T18:38:53",
+  "sklearn_version": "1.8.0",
+  "n_train_rows": 99519,
+  "feature_columns": [
+    "DaysSinceBaseline",
+    "Neurosensory",
+    "RPE",
+    "IRF",
+    "SRF",
+    "SHRM",
+    "Drusenoid_PED",
+    "Serous_PED",
+    "Fibrovascular_PED",
+    "retinal_measurements_missing",
+    "Eye_Left",
+    "Eye_Right",
+    "FirstTreatedEye_Both",
+    "FirstTreatedEye_Left",
+    "FirstTreatedEye_Right",
+    "Gender_Female",
+    "Gender_Male",
+    "grouped_ethnicity_Asian",
+    "grouped_ethnicity_Black",
+    "grouped_ethnicity_Other or unknown",
+    "grouped_ethnicity_White",
+    "grouped_age"
+  ]
+}

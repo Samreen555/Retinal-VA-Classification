@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from gui.validation import validate_inputs  # noqa: E402
-from src.predict import VAPredictor  # noqa: E402
+from gui.validation import validate_inputs  
+from src.predict import VAPredictor  
 
 CLASS_DESCRIPTIONS = {
     "0-35": "Lowest visual acuity group",

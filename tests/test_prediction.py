@@ -19,8 +19,8 @@ from src.preprocessing.preprocessing import (
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from gui.validation import CATEGORICAL_OPTIONS, RETINAL_FEATURES, validate_inputs  # noqa: E402
-from src.predict import FEATURE_COLUMNS, VAPredictor  # noqa: E402
+from gui.validation import CATEGORICAL_OPTIONS, RETINAL_FEATURES, validate_inputs  
+from src.predict import FEATURE_COLUMNS, VAPredictor  
 
 CLASSES = ["0-35", "36-52", "53-69", "ge70"]
 

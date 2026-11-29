@@ -1,9 +1,3 @@
-"""Retinal Visual Acuity Predictor - light green and light blue Tkinter GUI.
-
-Run from the project root:
-    python gui/app.py
-"""
-
 import sys
 import tkinter as tk
 from pathlib import Path
@@ -19,19 +13,19 @@ from gui.validation import CATEGORICAL_OPTIONS, RETINAL_FEATURES  # noqa: E402
 
 # ------------------------------------------------------------------ palette
 # light green + light blue theme
-BG = "#F0FAF8"            # very light mint background
+BG = "#F0FAF8"            
 CARD = "#FFFFFF"
-BORDER = "#BFE6DE"        # soft green-blue border
+BORDER = "#BFE6DE"       
 FIELD_BG = "#F7FDFC"
-PRIMARY = "#5A8DA6"       # sky blue (buttons, focus)
+PRIMARY = "#5A8DA6"       
 PRIMARY_HOVER = "#0369A1"
 PRIMARY_PRESS = "#075985"
-ACCENT = "#10B981"        # fresh green
-NEUTRAL_BADGE = "#E0F2FE" # pale blue placeholder badge
-SECONDARY_BTN = "#D9F3EC" # light green secondary button
+ACCENT = "#10B981"        
+NEUTRAL_BADGE = "#E0F2FE" 
+SECONDARY_BTN = "#D9F3EC" 
 SECONDARY_HOVER = "#BFE9DC"
 SECONDARY_PRESS = "#A5DDCB"
-TEXT = "#0F3D4C"          # deep teal
+TEXT = "#0F3D4C"          
 MUTED = "#5B8A94"
 TRACK = "#DDF3EE"
 ERROR = "#E11D48"
@@ -39,10 +33,10 @@ SUCCESS = "#059669"
 
 CLASS_ORDER = ["0-35", "36-52", "53-69", "ge70"]
 CLASS_COLORS = {
-    "0-35": "#F43F5E",    # rose
-    "36-52": "#F59E0B",   # amber
-    "53-69": "#0EA5E9",   # sky blue
-    "ge70": "#10B981",    # green
+    "0-35": "#F43F5E",    
+    "36-52": "#F59E0B",   
+    "53-69": "#0EA5E9",   
+    "ge70": "#10B981",    
 }
 CLASS_TITLES = {
     "0-35": "VA group 0-35",
@@ -284,7 +278,7 @@ class App(tk.Tk):
             w = max(header.winfo_width(), 400)
             steps = 80
             for i in range(steps):
-                colour = blend("#BAE6FD", "#A7F3D0", i / (steps - 1))   # light blue -> light green
+                colour = blend("#BAE6FD", "#A7F3D0", i / (steps - 1))   
                 header.create_rectangle(w * i / steps, 0, w * (i + 1) / steps + 1, 110, fill=colour, outline="")
             # soft decorative circles
             for cx, cy, r, c in [(w - 70, 20, 46, "#7DD3FC"), (w - 150, 90, 26, "#6EE7B7"), (w - 30, 95, 18, "#93C5FD")]:
